@@ -1,0 +1,23 @@
+services:
+  code-server:
+    image: codercom/code-server:latest
+    container_name: code-server
+    volumes:
+      - ./projects:/home/coder/projects
+      - ./config/code-server:/home/coder/.config/code-server
+    restart: always
+
+  nginx:
+    image: nginx:latest
+    container_name: nginx-proxy
+    ports:
+      - "4357:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+    depends_on:
+      - code-server
+    restart: always
+
+volumes:
+  projects:

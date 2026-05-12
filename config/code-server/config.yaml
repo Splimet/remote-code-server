@@ -1,0 +1,4 @@
+bind-addr: 0.0.0.0:8080
+auth: password
+password: a9f0d3974db4cb6fff75756a
+cert: false
