@@ -1,9 +1,14 @@
 services:
   code-server:
-    image: codercom/code-server:latest
+    build:
+      context: .
+      dockerfile: code-server/Dockerfile
     container_name: code-server
+    privileged: true
     volumes:
+      #  Не менять volumes
       - ./projects:/home/coder/projects
+      - ./share/code-server:/home/coder/.local/share/code-server
       - ./config/code-server:/home/coder/.config/code-server
     restart: always
 
@@ -11,13 +16,14 @@ services:
     image: nginx:latest
     container_name: nginx-proxy
     ports:
-      - "4357:443"
+      - "80:80"
+      - "443:443"
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
-      - ./nginx/certs:/etc/nginx/certs:ro
+      - ./nginx/certs:/etc/nginx/certs:rw
+      - ./nginx/www:/var/www/html:ro
+      - ./nginx/certbot/www:/var/www/certbot:rw
+      - ./nginx/certbot/conf:/etc/letsencrypt:rw
     depends_on:
       - code-server
     restart: always
-
-volumes:
-  projects:
