@@ -8,7 +8,7 @@ This project provides a complete, portable IDE accessible via a web browser. It'
 
 ### Core Technologies
 - **code-server (v4.x)**: Browser-based VS Code IDE.
-- **Docker-in-Docker (DinD)**: Nested Docker daemon using the `vfs` storage driver.
+- **Docker-in-Docker (DinD)**: Nested Docker daemon using the `overlay2` storage driver.
 - **Nginx**: Reverse proxy with SSL termination via Let's Encrypt.
 - **Pre-installed Tools**: Node.js (via NVM), Docker CLI, Docker Compose, and `gemini-cli`.
 
@@ -42,12 +42,14 @@ Once started, the IDE is available at `https://splimet.ru` (as configured in `ng
 
 ### Docker-in-Docker (DinD) Usage
 To use Docker within the terminal of `code-server`, the `DOCKER_HOST` environment variable is automatically set to `unix:///var/run/docker-nested.sock`.
-- **Note**: The nested daemon uses the `vfs` storage driver for maximum compatibility.
+- **Note**: The nested daemon uses the `overlay2` storage driver for efficiency and layer sharing.
+- **Persistence**: Docker data is persisted in a named volume `docker-data`.
 
 ### Volume Management
 - `./projects`: Main workspace for development projects.
 - `./share/code-server`: Persists extensions, user settings, and VS Code history.
 - `./config/code-server`: Persists server configuration (`config.yaml`).
+- `docker-data`: (Named volume) Persists nested Docker images and containers.
 
 ## Project Conventions
 

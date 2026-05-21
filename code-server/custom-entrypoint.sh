@@ -8,7 +8,7 @@ sudo rm -f /var/run/docker-nested.sock
 # 1. Start isolated dockerd (DinD)
 echo "Starting nested Docker daemon..."
 sudo nohup /usr/sbin/dockerd \
-  --storage-driver=vfs \
+  --storage-driver=overlay2 \
   --host=unix:///var/run/docker-nested.sock \
   --pidfile=/var/run/docker-nested.pid \
   > /tmp/dockerd.log 2>&1 &
