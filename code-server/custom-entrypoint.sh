@@ -1,5 +1,9 @@
 #!/bin/bash
 
+# 0. Cleanup stale files from previous runs to ensure fresh start on restart
+echo "Cleaning up stale Docker files..."
+sudo rm -f /var/run/docker-nested.pid
+sudo rm -f /var/run/docker-nested.sock
 
 # 1. Start isolated dockerd (DinD)
 echo "Starting nested Docker daemon..."
@@ -10,27 +14,37 @@ sudo nohup /usr/sbin/dockerd \
   > /tmp/dockerd.log 2>&1 &
 
 # 2. Wait for nested socket
-for i in {1..10}; do
-    [ -S /var/run/docker-nested.sock ] && break
-    echo "Waiting for docker-nested.sock..."
+for i in {1..15}; do
+    if [ -S /var/run/docker-nested.sock ]; then
+        break
+    fi
+    echo "Waiting for docker-nested.sock... ($i)"
     sleep 2
 done
 
-# 3. Set permissions for nested socket
+# 3. Set permissions and standard socket link
 if [ -S /var/run/docker-nested.sock ]; then
     sudo chmod 666 /var/run/docker-nested.sock
     echo "Nested Docker daemon started successfully."
     
-    # Optional: Bind mount nested socket to default socket if host socket is NOT provided
-    # Or just export DOCKER_HOST for the current session and user
+    # Bind mount to default socket location for better tool compatibility
+    # This allows standard docker commands and extensions to work without DOCKER_HOST
+    if [ ! -S /var/run/docker.sock ]; then
+        sudo touch /var/run/docker.sock
+    fi
+    # Use mount --bind to redirect standard socket to our nested one
+    sudo mount --bind /var/run/docker-nested.sock /var/run/docker.sock
+    sudo chmod 666 /var/run/docker.sock
+    
     export DOCKER_HOST=unix:///var/run/docker-nested.sock
     
-    # Add to .bashrc for future sessions if not already there
+    # Add to .bashrc if not already there
     if ! grep -q "DOCKER_HOST" ~/.bashrc; then
         echo "export DOCKER_HOST=unix:///var/run/docker-nested.sock" >> ~/.bashrc
     fi
 else
     echo "Failed to start nested Docker daemon. Check /tmp/dockerd.log"
+    sudo cat /tmp/dockerd.log
 fi
 
 # Ensure coder user has rights to the shared volume

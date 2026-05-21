@@ -10,6 +10,10 @@ services:
       - ./projects:/home/coder/projects
       - ./share/code-server:/home/coder/.local/share/code-server
       - ./config/code-server:/home/coder/.config/code-server
+    deploy:
+      resources:
+        limits:
+          memory: 30G
     restart: always
 
   nginx:
