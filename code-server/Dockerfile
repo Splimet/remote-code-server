@@ -5,12 +5,15 @@ USER root
 # Install Docker CLI and curl
 RUN apt-get update && apt-get install -y docker.io docker-compose curl libcap2-bin iptables
 
-# Copy and set up the custom entrypoint
+# Copy and set up the custom entrypoint and cleanup script
 COPY code-server/custom-entrypoint.sh /usr/local/bin/custom-entrypoint.sh
+COPY code-server/clean-docker.sh /usr/local/bin/clean-docker.sh
 
 # Fix Windows line endings and set permissions
 RUN sed -i 's/\r$//' /usr/local/bin/custom-entrypoint.sh && \
-    chmod +x /usr/local/bin/custom-entrypoint.sh
+    chmod +x /usr/local/bin/custom-entrypoint.sh && \
+    sed -i 's/\r$//' /usr/local/bin/clean-docker.sh && \
+    chmod +x /usr/local/bin/clean-docker.sh
 
 # Switch to coder user for nvm installation
 USER coder

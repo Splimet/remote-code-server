@@ -10,7 +10,7 @@ services:
       - ./projects:/home/coder/projects
       - ./share/code-server:/home/coder/.local/share/code-server
       - ./config/code-server:/home/coder/.config/code-server
-      - docker-data:/var/lib/docker
+      - ./docker-data:/var/lib/docker
     deploy:
       resources:
         limits:
@@ -32,6 +32,3 @@ services:
     depends_on:
       - code-server
     restart: always
-
-volumes:
-  docker-data:

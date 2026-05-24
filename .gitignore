@@ -1,2 +1,6 @@
 /projects
 /share
+/docker-data
+/config
+/nginx/certs
+/nginx/certbot

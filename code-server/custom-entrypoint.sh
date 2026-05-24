@@ -8,9 +8,11 @@ sudo rm -f /var/run/docker-nested.sock
 # 1. Start isolated dockerd (DinD)
 echo "Starting nested Docker daemon..."
 sudo nohup /usr/sbin/dockerd \
-  --storage-driver=overlay2 \
+  --storage-driver=vfs \
   --host=unix:///var/run/docker-nested.sock \
   --pidfile=/var/run/docker-nested.pid \
+  --log-opt max-size=10m \
+  --log-opt max-file=3 \
   > /tmp/dockerd.log 2>&1 &
 
 # 2. Wait for nested socket
@@ -42,6 +44,12 @@ if [ -S /var/run/docker-nested.sock ]; then
     if ! grep -q "DOCKER_HOST" ~/.bashrc; then
         echo "export DOCKER_HOST=unix:///var/run/docker-nested.sock" >> ~/.bashrc
     fi
+    if ! grep -q "alias clean-docker" ~/.bashrc; then
+        echo "alias clean-docker='/usr/local/bin/clean-docker.sh'" >> ~/.bashrc
+    fi
+
+    # Optional: uncomment to clean up old images/containers on every start
+    # /usr/local/bin/clean-docker.sh
 else
     echo "Failed to start nested Docker daemon. Check /tmp/dockerd.log"
     sudo cat /tmp/dockerd.log
